@@ -1,0 +1,384 @@
+openapi: 3.0.3
+info:
+  title: UAV Platform API
+  version: 0.1.0
+servers:
+  - url: http://localhost:3000/api/v1
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        '200':
+          description: Health payload
+  /auth/session:
+    get:
+      summary: Current mock session
+      responses:
+        '200':
+          description: Session payload
+  /auth/login:
+    post:
+      summary: Login with username, password, and captcha
+      responses:
+        '201':
+          description: Session payload
+  /system/summary:
+    get:
+      summary: Dashboard summary
+      responses:
+        '200':
+          description: Overview payload
+  /resources/overview:
+    get:
+      summary: Resource center overview
+      responses:
+        '200':
+          description: Resource payload
+  /resources/drones:
+    get:
+      summary: Drone list
+      responses:
+        '200':
+          description: Drone payload
+    post:
+      summary: Create drone
+      responses:
+        '201':
+          description: Drone payload
+  /resources/drones/{id}:
+    patch:
+      summary: Update drone
+      responses:
+        '200':
+          description: Drone payload
+    delete:
+      summary: Delete drone
+      responses:
+        '200':
+          description: Drone payload
+  /resources/airports:
+    get:
+      summary: Airport list
+      responses:
+        '200':
+          description: Airport payload
+    post:
+      summary: Create airport
+      responses:
+        '201':
+          description: Airport payload
+  /resources/airports/{id}:
+    patch:
+      summary: Update airport
+      responses:
+        '200':
+          description: Airport payload
+    delete:
+      summary: Delete airport
+      responses:
+        '200':
+          description: Airport payload
+  /resources/payloads:
+    get:
+      summary: Payload list
+      responses:
+        '200':
+          description: Payload payload
+    post:
+      summary: Create payload
+      responses:
+        '201':
+          description: Payload payload
+  /resources/payloads/{id}:
+    patch:
+      summary: Update payload
+      responses:
+        '200':
+          description: Payload payload
+    delete:
+      summary: Delete payload
+      responses:
+        '200':
+          description: Payload payload
+  /resources/pilots:
+    get:
+      summary: Pilot list
+      responses:
+        '200':
+          description: Pilot payload
+    post:
+      summary: Create pilot
+      responses:
+        '201':
+          description: Pilot payload
+  /resources/pilots/{id}:
+    patch:
+      summary: Update pilot
+      responses:
+        '200':
+          description: Pilot payload
+    delete:
+      summary: Delete pilot
+      responses:
+        '200':
+          description: Pilot payload
+  /flight-tasks:
+    get:
+      summary: Flight task list
+      responses:
+        '200':
+          description: Task payload
+    post:
+      summary: Create flight task
+      responses:
+        '201':
+          description: Task payload
+  /flight-tasks/{id}:
+    patch:
+      summary: Update flight task
+      responses:
+        '200':
+          description: Task payload
+    delete:
+      summary: Delete flight task
+      responses:
+        '200':
+          description: Task payload
+  /flight-tasks/{id}/status:
+    patch:
+      summary: Update flight task status
+      responses:
+        '200':
+          description: Task payload
+  /flight-tasks/records:
+    get:
+      summary: Flight records
+      responses:
+        '200':
+          description: Record payload
+  /flight-tasks/media:
+    get:
+      summary: Media list
+      responses:
+        '200':
+          description: Media payload
+  /routes:
+    get:
+      summary: Route list
+      responses:
+        '200':
+          description: Route payload
+    post:
+      summary: Create route
+      responses:
+        '201':
+          description: Route payload
+  /routes/{id}:
+    patch:
+      summary: Update route
+      responses:
+        '200':
+          description: Route payload
+    delete:
+      summary: Delete route
+      responses:
+        '200':
+          description: Route payload
+  /alarms:
+    get:
+      summary: Alarm list
+      responses:
+        '200':
+          description: Alarm payload
+  /alarms/{id}/verify:
+    patch:
+      summary: Verify alarm
+      responses:
+        '200':
+          description: Alarm payload
+  /alarms/{id}/escalate:
+    patch:
+      summary: Escalate alarm and create work order
+      responses:
+        '200':
+          description: Alarm and work-order payload
+  /work-orders:
+    get:
+      summary: Work order list
+      responses:
+        '200':
+          description: Work-order payload
+  /work-orders/{id}/status:
+    patch:
+      summary: Update work order status
+      responses:
+        '200':
+          description: Work-order payload
+  /algorithms:
+    get:
+      summary: Algorithm list
+      responses:
+        '200':
+          description: Algorithm payload
+  /algorithms/runs:
+    get:
+      summary: Algorithm run list
+      responses:
+        '200':
+          description: Algorithm run payload
+  /realtime/drones:
+    get:
+      summary: Live drone state list
+      responses:
+        '200':
+          description: Realtime drone payload
+  /realtime/drones/{id}:
+    get:
+      summary: Live drone state detail
+      responses:
+        '200':
+          description: Realtime drone payload
+  /realtime/telemetry/history:
+    get:
+      summary: Telemetry track history
+      responses:
+        '200':
+          description: Telemetry history payload
+  /ingest/heartbeat:
+    post:
+      summary: Ingest drone heartbeat event
+      responses:
+        '201':
+          description: Heartbeat accepted payload
+  /ingest/telemetry:
+    post:
+      summary: Ingest drone telemetry event
+      responses:
+        '201':
+          description: Telemetry accepted payload
+  /ingest/algorithm-results:
+    post:
+      summary: Ingest algorithm result event
+      responses:
+        '201':
+          description: Algorithm result accepted payload
+  /media/assets:
+    get:
+      summary: Media asset index list
+      responses:
+        '200':
+          description: Media asset payload
+    post:
+      summary: Index media asset metadata
+      responses:
+        '201':
+          description: Media asset payload
+  /events/replay:
+    get:
+      summary: Event replay and trace query
+      responses:
+        '200':
+          description: Event replay payload
+  /rbac/menus:
+    get:
+      summary: Menu tree for current session
+      responses:
+        '200':
+          description: Menu payload
+  /rbac/roles:
+    get:
+      summary: Role summaries
+      responses:
+        '200':
+          description: Role payload
+    post:
+      summary: Create role
+      responses:
+        '201':
+          description: Role payload
+  /rbac/roles/{id}:
+    patch:
+      summary: Update role
+      responses:
+        '200':
+          description: Role payload
+    delete:
+      summary: Delete role
+      responses:
+        '200':
+          description: Role payload
+  /org-admin/departments:
+    get:
+      summary: Department summaries
+      responses:
+        '200':
+          description: Department payload
+    post:
+      summary: Create department
+      responses:
+        '201':
+          description: Department payload
+  /org-admin/departments/{id}:
+    patch:
+      summary: Update department
+      responses:
+        '200':
+          description: Department payload
+    delete:
+      summary: Delete department
+      responses:
+        '200':
+          description: Department payload
+  /org-admin/users:
+    get:
+      summary: User summaries
+      responses:
+        '200':
+          description: User payload
+    post:
+      summary: Create user
+      responses:
+        '201':
+          description: User payload
+  /org-admin/users/{id}:
+    patch:
+      summary: Update user
+      responses:
+        '200':
+          description: User payload
+    delete:
+      summary: Delete user
+      responses:
+        '200':
+          description: User payload
+  /org-admin/configs:
+    get:
+      summary: System config list
+      responses:
+        '200':
+          description: Config payload
+  /audit/login-logs:
+    get:
+      summary: Login audit logs
+      responses:
+        '200':
+          description: Audit payload
+  /audit/operation-logs:
+    get:
+      summary: Operation audit logs
+      responses:
+        '200':
+          description: Audit payload
+  /workflow/templates:
+    get:
+      summary: Workflow templates
+      responses:
+        '200':
+          description: Workflow template payload
+  /workflow/rules:
+    get:
+      summary: Workflow rules
+      responses:
+        '200':
+          description: Workflow rule payload

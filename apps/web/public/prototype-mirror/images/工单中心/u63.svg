@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="21px" height="101px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient gradientUnits="userSpaceOnUse" x1="1022" y1="230" x2="1022" y2="320" id="LinearGradient96">
+      <stop id="Stop97" stop-color="#53c5e9" offset="0" />
+      <stop id="Stop98" stop-color="#3463c0" offset="1" />
+    </linearGradient>
+  </defs>
+  <g transform="matrix(1 0 0 1 -1012 -225 )">
+    <path d="M 1022 230  L 1022 320  " stroke-width="10" stroke-dasharray="10,10" stroke="url(#LinearGradient96)" fill="none" />
+  </g>
+</svg>

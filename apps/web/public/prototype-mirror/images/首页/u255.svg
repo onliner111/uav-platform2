@@ -1,0 +1,23 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="771px" height="181px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient gradientUnits="userSpaceOnUse" x1="0" y1="78" x2="746" y2="78" id="LinearGradient336">
+      <stop id="Stop337" stop-color="#46e081" offset="0" />
+      <stop id="Stop338" stop-color="#3463bf" offset="0" />
+      <stop id="Stop339" stop-color="#53c4e9" offset="1" />
+    </linearGradient>
+    <filter x="870px" y="268px" width="771px" height="181px" filterUnits="userSpaceOnUse" id="filter340">
+      <feOffset dx="0" dy="0" in="SourceAlpha" result="shadowOffsetInner" />
+      <feGaussianBlur stdDeviation="5.5" in="shadowOffsetInner" result="shadowGaussian" />
+      <feComposite in2="shadowGaussian" operator="atop" in="SourceAlpha" result="shadowComposite" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  " in="shadowComposite" />
+    </filter>
+    <g id="widget341">
+      <path d="M 2.27571562857141 148.497534052174  C 2.27571562857141 148.497534052174  52.9787091658151 145.184147404712  77.2340998801008 119.798199578625  C 127.195584880101 67.5075421873207  118.941518813402 50.1219014925876  145.573967047919 26.097763617391  C 172.206415282437 2.07362574219449  203.245314958712 -17.1465947846013  235.324679751186 37.8669462260872  C 254.419642636312 70.6135419268342  276.291894806772 114.865840941606  303.861159385146 119.798199578625  C 360.64354901723 129.957172955372  352.203192733106 75.5283305739133  382.25100701882 75.5283305739133  C 429.712592733106 75.5283305739133  412.567722771429 152.556789704348  448.7433942 155.559043617391  C 471.437779914286 157.4424384  471.511295567193 72.025248834782  520.438238424336 37.8669462260872  C 547.038466995764 19.2969775304349  573.9967942 54.3438018782608  596.011787057143 75.5283305739133  C 628.859765628571 107.139356660869  647.977324289506 126.526547404712  674.70543857522 119.798199578625  C 722.777145718077 107.695855230798  745.611429914286 37.8669462260872  745.611429914286 37.8669462260872  " stroke-width="2.7083333" stroke="url(#LinearGradient336)" fill="none" transform="matrix(1 0 0 1 882 280 )" />
+    </g>
+  </defs>
+  <g transform="matrix(1 0 0 1 -870 -268 )">
+    <use xlink:href="#widget341" filter="url(#filter340)" />
+    <use xlink:href="#widget341" />
+  </g>
+</svg>

@@ -1,0 +1,20 @@
+{
+  "name": "uav-platform2",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@10.8.1",
+  "scripts": {
+    "dev:web": "pnpm --filter @uav/web dev --host 0.0.0.0",
+    "dev:api": "pnpm --filter @uav/api start:dev",
+    "build": "pnpm -r build",
+    "lint": "pnpm -r lint",
+    "test": "pnpm --filter @uav/api test && pnpm --filter @uav/web test --run",
+    "test:e2e": "pnpm --filter @uav/api test:e2e && pnpm --filter @uav/e2e test",
+    "openapi:validate": "pnpm exec swagger-cli validate openapi/api.yaml"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.54.2",
+    "swagger-cli": "^4.0.4"
+  }
+}
+

@@ -1,0 +1,73 @@
+# Test Log
+
+## 2026-03-23
+
+- Passed: `docker compose build api`
+- Passed: `docker compose build web`
+- Passed: `docker run --rm uav-platform2-api pnpm --filter @uav/api exec jest --runInBand`
+- Passed: `docker run --rm uav-platform2-api pnpm --filter @uav/api test:e2e`
+- Passed: `docker run --rm uav-platform2-web pnpm --filter @uav/web test --run`
+- Passed: `docker run --rm uav-platform2-web pnpm --filter @uav/web build`
+- Passed: `docker run --rm uav-platform2-api pnpm openapi:validate`
+- Passed: `docker compose config`
+- Passed: `docker compose up -d`
+- Passed: `GET http://127.0.0.1:3000/api/v1/health`
+- Passed: `GET http://127.0.0.1:8080/api/v1/health`
+- Note: front-end production bundle currently emits a large chunk warning; not blocking Stage 1, but worth addressing when modules gain real data and code splitting.
+- Passed after Stage 2: `docker compose build api` with embedded API unit/e2e/OpenAPI validation
+- Passed after Stage 2: `docker compose build web` with embedded web unit test and build
+- Passed after Stage 4: API e2e now covers auth, org-admin, resources, routes
+- Passed after Stage 5: API e2e now covers alarms
+- Passed after Stage 6: API e2e now covers algorithms
+- Passed after Stage 7 runtime hardening: `docker compose down`
+- Passed after Stage 7 runtime hardening: `docker compose up -d`
+- Passed after Stage 7 runtime hardening: all Compose services reached `healthy` state
+- Passed after Stage 7 runtime hardening: `GET http://127.0.0.1:5173`
+- Passed after Stage 7 runtime hardening: `GET http://127.0.0.1:8080`
+- Passed after login prototype alignment: `docker compose build web`
+- Passed after CRUD expansion: `docker compose build api`
+- Passed after CRUD expansion: API e2e now covers org-admin CRUD, RBAC CRUD, resource CRUD, and alarm-to-work-order transitions
+- Passed after CRUD expansion: `docker compose build web`
+- Passed after CRUD expansion: `PATCH http://127.0.0.1:8080/api/v1/alarms/alarm-01/escalate`
+- Note: route-level code splitting is now visible in the build output, but the shared front-end entry chunk is still larger than desired and should be trimmed further
+- Passed after flight/route hardening: `docker compose build api`
+- Passed after flight/route hardening: API e2e now covers route CRUD and flight-task CRUD/status transitions
+- Passed after flight/route hardening: `docker compose build web`
+- Passed after flight/route hardening: route-level plus manual chunk splitting now emits per-page chunks and separate vendor bundles
+- Note: although splitting improved the entry structure, the `vue-vendor` chunk is still above the warning threshold and remains a Stage 7 performance task
+- Passed after persistence wiring: `docker compose build api`
+- Passed after persistence wiring: API unit/e2e tests still pass with temp-file persistence enabled in test runs
+- Note: after the latest persistence update, freshly created Node-based containers are stalling in `Created` in this local Docker environment, so runtime verification of persistence across restarts is currently blocked at the container-start layer
+- Passed after workflow/algorithm hardening: `docker compose build api`
+- Passed after workflow/algorithm hardening: API e2e now covers workflow template/rule/event-level CRUD and algorithm/algorithm-run CRUD
+- Passed after front-end hardening: `docker compose build web`
+- Passed after front-end hardening: the previous large `vue-vendor` chunk warning is gone after removing the unused global Element Plus bootstrap
+- Confirmed environment blocker: `docker run --name uav-alpine-check alpine:3.20 echo hi` also stalls in `Created`, so the remaining runtime failure is not specific to this project
+- Passed after Stage 9 audit and Stage 10/11 baseline formalization: `docker compose build api`
+- Passed after Stage 9 audit and Stage 10/11 baseline formalization: API e2e now covers 19 tests including route delete integrity, task route validation, task status transition rules, repeated alarm action rejection, work-order transition rules, and algorithm-run lifecycle validation
+- Passed after Stage 9 audit and Stage 10/11 baseline formalization: `docker compose build web`
+- Passed after Stage 10 completion and Stage 11 completion: `docker compose build api`
+- Passed after Stage 10 completion and Stage 11 completion: API unit tests now include logout logging coverage
+- Passed after Stage 10 completion and Stage 11 completion: API e2e now covers 24 tests including logout, admin uniqueness, role/department reference validation, airport reference checks, workflow-rule-aware alarm escalation, SLA-linked work-order creation, and algorithm rename propagation
+- Passed after Stage 10 completion and Stage 11 completion: `docker compose build web`
+- Passed after Stage 10 completion and Stage 11 completion: front-end route guards and menu filtering compile and bundle successfully in Docker
+- Passed after Stage 12 recovery: `docker desktop restart`
+- Passed after Stage 12 recovery: `docker run --rm alpine:3.20 echo hi`
+- Passed after Stage 12 recovery: `docker compose up -d --force-recreate api web nginx`
+- Passed after Stage 12 recovery: `docker compose ps` now shows `api`, `web`, `nginx`, `postgres`, `redis`, and `minio` healthy or up
+- Passed after Stage 12 recovery: `GET http://127.0.0.1:3000/api/v1/health`
+- Passed after Stage 12 recovery: `GET http://127.0.0.1:8080/api/v1/health`
+- Passed after Stage 12 recovery: `GET http://127.0.0.1:8080`
+- Passed after Stage 12 recovery: persistence smoke accepted by creating a department, restarting `api`, and confirming the record still exists
+- Recorded after Stage 12 recovery: Docker runtime recovery runbook added to `docs/delivery/07-Docker运行时异常处理.md` and linked from operations, FAQ, handoff, and README
+- Passed after scale-out foundation implementation: `docker compose build api`
+- Passed after scale-out foundation implementation: API unit tests still pass after adding the global event bus, replay log, ingest, realtime, media, and events modules
+- Passed after scale-out foundation implementation: API e2e now covers 26 tests, including reduced-scale heartbeat/telemetry simulation, realtime drone-state lookup, telemetry-history query, replay log query, and media metadata indexing
+- Passed after scale-out foundation implementation: `pnpm openapi:validate` succeeds with the new `/ingest`, `/realtime`, `/media/assets`, and `/events/replay` contracts
+- Note after scale-out foundation implementation: local architecture validation intentionally uses reduced simulation volume only; larger-scale throughput and fleet-capacity testing must still be executed later in a more suitable environment
+- Passed after Stage 14 native entry implementation: `docker compose build web`
+- Passed after Stage 14 native entry implementation: Vitest now validates the native dashboard shell path rather than the prototype iframe path
+- Passed after Stage 14 native entry implementation: `GET http://127.0.0.1:8080/login`
+- Passed after Stage 14 native entry implementation: `GET http://127.0.0.1:8080/dashboard`
+- Passed after Stage 14 native entry implementation: `GET http://127.0.0.1:8080/api/v1/health`
+- Recorded after Stage 14 native entry implementation: Docker Desktop internal storage pressure caused `postgres` to fail with `No space left on device`; recovery succeeded after `docker builder prune -af`, `docker image prune -af`, rebuilding the web image, and recreating the stack

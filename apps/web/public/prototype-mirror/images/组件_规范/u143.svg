@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="162px" height="67px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient gradientUnits="userSpaceOnUse" x1="647.75" y1="737.25" x2="740.25" y2="829.75" id="LinearGradient208">
+      <stop id="Stop209" stop-color="#00e3d2" offset="0" />
+      <stop id="Stop210" stop-color="#3f77e9" offset="0.99" />
+      <stop id="Stop211" stop-color="#3f77e9" offset="1" />
+    </linearGradient>
+    <filter x="613px" y="750px" width="162px" height="67px" filterUnits="userSpaceOnUse" id="filter212">
+      <feOffset dx="0" dy="0" in="SourceAlpha" result="shadowOffsetInner" />
+      <feGaussianBlur stdDeviation="5.5" in="shadowOffsetInner" result="shadowGaussian" />
+      <feComposite in2="shadowGaussian" operator="atop" in="SourceAlpha" result="shadowComposite" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.0117647058823529  0 0 0 0 0.505882352941176  0 0 0 0 1  0 0 0 0.0509803921568627 0  " in="shadowComposite" />
+    </filter>
+    <g id="widget213">
+      <path d="M 624.547763419405 783.5  L 637.747763419405 761.5  L 750.252236580595 761.5  L 763.452236580595 783.5  L 750.252236580595 805.5  L 637.747763419405 805.5  L 624.547763419405 783.5  Z " fill-rule="nonzero" fill="#2391ff" stroke="none" fill-opacity="0.0980392156862745" />
+      <path d="M 624 783.5  L 637.5 761  L 750.5 761  L 764 783.5  L 750.5 806  L 637.5 806  L 624 783.5  Z M 637.99552683881 762  L 625.09552683881 783.5  L 637.99552683881 805  L 750.00447316119 805  L 762.90447316119 783.5  L 750.00447316119 762  L 637.99552683881 762  Z " fill-rule="nonzero" fill="url(#LinearGradient208)" stroke="none" />
+    </g>
+  </defs>
+  <g transform="matrix(1 0 0 1 -613 -750 )">
+    <use xlink:href="#widget213" filter="url(#filter212)" />
+    <use xlink:href="#widget213" />
+  </g>
+</svg>

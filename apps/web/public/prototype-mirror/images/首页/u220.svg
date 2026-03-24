@@ -1,0 +1,24 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<svg version="1.1" xmlns:xlink="http://www.w3.org/1999/xlink" width="392px" height="75px" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient gradientUnits="userSpaceOnUse" x1="1332.76785714286" y1="582.027777777778" x2="1577.23214285714" y2="690.972222222222" id="LinearGradient316">
+      <stop id="Stop317" stop-color="#00e3d2" offset="0" />
+      <stop id="Stop318" stop-color="#3f77e9" offset="0.99" />
+      <stop id="Stop319" stop-color="#3f77e9" offset="1" />
+    </linearGradient>
+    <filter x="1259px" y="599px" width="392px" height="75px" filterUnits="userSpaceOnUse" id="filter320">
+      <feOffset dx="0" dy="0" in="SourceAlpha" result="shadowOffsetInner" />
+      <feGaussianBlur stdDeviation="5.5" in="shadowOffsetInner" result="shadowGaussian" />
+      <feComposite in2="shadowGaussian" operator="atop" in="SourceAlpha" result="shadowComposite" />
+      <feColorMatrix type="matrix" values="0 0 0 0 0.0117647058823529  0 0 0 0 0.505882352941176  0 0 0 0 1  0 0 0 0.0509803921568627 0  " in="shadowComposite" />
+    </filter>
+    <g id="widget321">
+      <path d="M 1270.5 614  A 3.5 3.5 0 0 1 1274 610.5 L 1636 610.5  A 3.5 3.5 0 0 1 1639.5 614 L 1639.5 659  A 3.5 3.5 0 0 1 1636 662.5 L 1274 662.5  A 3.5 3.5 0 0 1 1270.5 659 L 1270.5 614  Z " fill-rule="nonzero" fill="#2391ff" stroke="none" fill-opacity="0.0980392156862745" />
+      <path d="M 1270.5 614  A 3.5 3.5 0 0 1 1274 610.5 L 1636 610.5  A 3.5 3.5 0 0 1 1639.5 614 L 1639.5 659  A 3.5 3.5 0 0 1 1636 662.5 L 1274 662.5  A 3.5 3.5 0 0 1 1270.5 659 L 1270.5 614  Z " stroke-width="1" stroke="url(#LinearGradient316)" fill="none" />
+    </g>
+  </defs>
+  <g transform="matrix(1 0 0 1 -1259 -599 )">
+    <use xlink:href="#widget321" filter="url(#filter320)" />
+    <use xlink:href="#widget321" />
+  </g>
+</svg>
