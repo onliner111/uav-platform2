@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, OnModuleInit, Optional } from '@nestjs/common';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import type {
@@ -25,6 +25,9 @@ import type {
   WorkflowRuleSummary,
   WorkflowTemplateSummary,
 } from '@uav/shared';
+import { DatabaseService } from '../../database/database.service';
+import { RealtimeAuditRepository } from '../../database/repositories/realtime-audit.repository';
+import { HotStateService } from '../hot-state/hot-state.service';
 
 type AlarmRecord = { id: string; title: string; level: string; status: string };
 type WorkOrderRecord = {
@@ -218,6 +221,12 @@ export class AppStoreService implements OnModuleInit {
   private readonly filePath = process.env.APP_DATA_PATH ?? 'data/app-store.json';
   private state: AppStoreState = defaultState();
 
+  constructor(
+    @Optional() private readonly databaseService?: DatabaseService,
+    @Optional() private readonly realtimeAuditRepository?: RealtimeAuditRepository,
+    @Optional() private readonly hotStateService?: HotStateService,
+  ) {}
+
   async onModuleInit() {
     await this.load();
   }
@@ -233,6 +242,11 @@ export class AppStoreService implements OnModuleInit {
   }
 
   async appendLoginLog(operator: string, action: string) {
+    if (this.databaseService?.isPostgresEnabled() && this.realtimeAuditRepository) {
+      await this.realtimeAuditRepository.appendAuditLog('login', operator, action);
+      return;
+    }
+
     const state = await this.read();
     state.loginLogs.unshift({
       id: `login-${Date.now()}`,
@@ -244,6 +258,11 @@ export class AppStoreService implements OnModuleInit {
   }
 
   async appendOperationLog(operator: string, action: string) {
+    if (this.databaseService?.isPostgresEnabled() && this.realtimeAuditRepository) {
+      await this.realtimeAuditRepository.appendAuditLog('operation', operator, action);
+      return;
+    }
+
     const state = await this.read();
     state.operationLogs.unshift({
       id: `op-${Date.now()}`,
@@ -255,6 +274,11 @@ export class AppStoreService implements OnModuleInit {
   }
 
   async appendEventReplay(event: EventReplayRecord) {
+    if (this.databaseService?.isPostgresEnabled() && this.realtimeAuditRepository) {
+      await this.realtimeAuditRepository.appendEventReplay(event);
+      return;
+    }
+
     const state = await this.read();
     state.eventReplay.unshift(event);
     state.eventReplay = state.eventReplay.slice(0, 5000);
@@ -262,6 +286,12 @@ export class AppStoreService implements OnModuleInit {
   }
 
   async upsertDroneLiveState(event: DroneHeartbeatEvent | DroneTelemetryEvent) {
+    if (this.databaseService?.isPostgresEnabled() && this.realtimeAuditRepository) {
+      const liveState = await this.realtimeAuditRepository.upsertDroneLiveState(event);
+      await this.hotStateService?.upsertDroneState(liveState);
+      return liveState;
+    }
+
     const state = await this.read();
     const existing = state.droneLiveStates.find((item) => item.droneId === event.droneId);
     const nextState: DroneLiveState =
@@ -298,10 +328,16 @@ export class AppStoreService implements OnModuleInit {
     }
 
     await this.write(state);
+    await this.hotStateService?.upsertDroneState(nextState);
     return nextState;
   }
 
-  async appendTelemetryPoint(point: TelemetryTrackPoint) {
+  async appendTelemetryPoint(point: TelemetryTrackPoint & { taskId?: string | null }) {
+    if (this.databaseService?.isPostgresEnabled() && this.realtimeAuditRepository) {
+      await this.realtimeAuditRepository.appendTelemetryPoint(point);
+      return;
+    }
+
     const state = await this.read();
     state.telemetryHistory.unshift(point);
     state.telemetryHistory = state.telemetryHistory.slice(0, 20000);

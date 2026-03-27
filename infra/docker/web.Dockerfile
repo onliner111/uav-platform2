@@ -6,7 +6,7 @@ RUN npm install -g pnpm@10.8.1
 
 COPY . .
 
-RUN pnpm install --no-frozen-lockfile
+RUN pnpm install --filter @uav/web... --no-frozen-lockfile
 RUN pnpm --filter @uav/web test --run
 RUN pnpm --filter @uav/web build
 

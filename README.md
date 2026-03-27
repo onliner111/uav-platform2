@@ -18,6 +18,14 @@ Docker-first monorepo for a UAV operations platform derived from the Axure proto
 3. Web runs on `http://localhost:5173`, API on `http://localhost:3000`, nginx on `http://localhost:8080`.
 4. For scale-out foundation services during architecture validation, optionally start `docker compose --profile scale-out up --build`.
 
+## Execution Rule
+
+- Accepted runtime path: Docker only
+- Accepted validation path: Docker only
+- Do not require local `pnpm install`, local `node_modules`, or local service startup as a prerequisite for task execution
+- Build, test, migration, smoke checks, and delivery verification must be completed inside Docker
+- Rule doc: `docs/delivery/08-Docker执行约束.md`
+
 ## Current scope
 
 This repository now implements the accepted delivery baseline:
@@ -26,15 +34,16 @@ This repository now implements the accepted delivery baseline:
 - Vue front-end with business-domain pages, guarded routes, and permission-aware menus
 - NestJS API with CRUD, lifecycle rules, audit logging, and shared file-backed persistence
 - Docker Compose, nginx, health checks, restart validation, and persistence-across-restart verification
-- Scale-out foundation scaffolding for ingest, realtime state, media index, event replay, TimescaleDB, and optional Redpanda
+- Scale-out foundation for ingest, realtime state, media index, event replay, Redis hot state, Timescale-backed telemetry, and optional Redpanda queue-backed event flow
 - staged delivery, user, operations, training, and handover documentation
 
-Deferred scope and next execution items are tracked in the stage, status, and delivery documents rather than in hidden context.
+Deferred scope and next execution items are tracked in the stage, status, and delivery documents rather than in hidden context; the remaining blocked items are fleet-scale capacity validation and external real-device/map/algorithm integrations.
 
 ## Documentation
 
 - User guide: `docs/user-guide/`
 - Delivery docs: `docs/delivery/`
+- Docker execution rule: `docs/delivery/08-Docker执行约束.md`
 - Docker runtime recovery runbook: `docs/delivery/07-Docker运行时异常处理.md`
 - Architecture notes: `docs/architecture/`
 - Scale-out foundation notes: `docs/architecture/scale-out-foundation.md`

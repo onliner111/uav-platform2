@@ -87,6 +87,7 @@ const pageTitle = computed(() => {
     'flight-records': '飞行记录',
     'flight-record-detail': '查看-飞行记录',
     'flight-alert-detail': '查看-异常告警',
+    'flight-alert-verify': '告警核实',
     'flight-media-images': '查看-媒体库-图片',
     'flight-media-videos': '查看-媒体库-视频',
   };
@@ -105,6 +106,7 @@ const pageDescription = computed(() => {
     'flight-records': '对应原型飞行记录列表页。',
     'flight-record-detail': '对应原型飞行记录详情页。',
     'flight-alert-detail': '对应原型异常告警详情页。',
+    'flight-alert-verify': '对应原型告警核实页。',
     'flight-media-images': '对应原型图片媒体库页。',
     'flight-media-videos': '对应原型视频媒体库页。',
   };

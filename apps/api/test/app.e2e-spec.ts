@@ -1,10 +1,73 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { INestApplication } from '@nestjs/common';
 import request from 'supertest';
-import { rm } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { Pool } from 'pg';
+import { createClient } from 'redis';
 import { AppModule } from './../src/app.module';
+
+const migrationFiles = [
+  '001_batch1_identity.sql',
+  '002_batch2_resource.sql',
+  '003_batch3_route_task.sql',
+  '004_batch4_alarm_workflow.sql',
+  '005_batch5_algorithm_media.sql',
+  '006_batch6_realtime_audit.sql',
+  '007_arch_p2_scale_out.sql',
+  '008_arch_p2_timescale_hypertable.sql',
+];
+
+async function resetRedisState() {
+  if (process.env.HOT_STATE_DRIVER !== 'redis') {
+    return;
+  }
+
+  const host = process.env.REDIS_HOST ?? 'redis';
+  const port = Number(process.env.REDIS_PORT ?? 6379);
+  const password = process.env.REDIS_PASSWORD ?? 'redis123456';
+  const client = createClient({
+    url: `redis://:${encodeURIComponent(password)}@${host}:${port}`,
+  });
+
+  await client.connect();
+  try {
+    await client.del('uav:realtime:drone-states');
+  } finally {
+    await client.quit();
+  }
+}
+
+async function resetPostgresState() {
+  const connectionString = process.env.DATABASE_URL ?? process.env.POSTGRES_URL;
+  if (!connectionString) {
+    throw new Error('PostgreSQL driver is enabled but DATABASE_URL/POSTGRES_URL is missing');
+  }
+
+  let pool = new Pool({ connectionString });
+  let client = await pool.connect();
+  try {
+    await client.query('DROP EXTENSION IF EXISTS timescaledb CASCADE');
+    await client.query('DROP SCHEMA IF EXISTS public CASCADE');
+    await client.query('CREATE SCHEMA public');
+  } finally {
+    client.release();
+    await pool.end();
+  }
+
+  pool = new Pool({ connectionString });
+  client = await pool.connect();
+  try {
+    for (const file of migrationFiles) {
+      const sql = await readFile(join(__dirname, '../src/database/migrations', file), 'utf8');
+      await client.query(sql);
+    }
+  } finally {
+    client.release();
+    await pool.end();
+  }
+}
 
 describe('AppController (e2e)', () => {
   let app: INestApplication;
@@ -13,6 +76,11 @@ describe('AppController (e2e)', () => {
   beforeEach(async () => {
     dataFile = join(tmpdir(), `uav-platform-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`);
     process.env.APP_DATA_PATH = dataFile;
+
+    if (process.env.PERSISTENCE_DRIVER === 'postgres') {
+      await resetPostgresState();
+    }
+    await resetRedisState();
 
     const moduleFixture: TestingModule = await Test.createTestingModule({
       imports: [AppModule],
@@ -24,7 +92,9 @@ describe('AppController (e2e)', () => {
   });
 
   afterEach(async () => {
-    await app.close();
+    if (app) {
+      await app.close();
+    }
     await rm(dataFile, { force: true });
   });
 
@@ -380,6 +450,24 @@ describe('AppController (e2e)', () => {
       .expect(200)
       .expect(({ body }) => {
         expect(body[0].name).toBeTruthy();
+      });
+  });
+
+  it('/audit login-logs and operation-logs (GET)', async () => {
+    await request(app.getHttpServer())
+      .get('/api/v1/audit/login-logs')
+      .expect(200)
+      .expect(({ body }) => {
+        expect(Array.isArray(body)).toBe(true);
+        expect(body[0].operator).toBeTruthy();
+      });
+
+    await request(app.getHttpServer())
+      .get('/api/v1/audit/operation-logs')
+      .expect(200)
+      .expect(({ body }) => {
+        expect(Array.isArray(body)).toBe(true);
+        expect(body[0].action).toBeTruthy();
       });
   });
 

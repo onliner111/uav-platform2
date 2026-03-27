@@ -23,7 +23,10 @@ export class RbacService {
     { key: 'admin', label: '系统管理', path: '/system-admin' },
   ];
 
-  getMenus() {
+  async getMenus() {
+    if (this.databaseService.isPostgresEnabled()) {
+      return this.identityRepository.listMenus();
+    }
     return this.menus;
   }
 

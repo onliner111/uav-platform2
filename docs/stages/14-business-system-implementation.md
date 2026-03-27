@@ -151,5 +151,13 @@ This stage is complete only when the accepted runtime no longer depends on proto
   - login page
   - shared shell
   - dashboard page
-- Remaining routed business pages are still on the prototype-carried path and should be replaced page by page under the same constraints.
-- The current shell/dashboard rewrite is build-verified and runtime-verified, but still needs continued page-by-page prototype acceptance review before those checklist items are marked complete.
+- all `/flight/*` pages
+- all `/alarms*` and `/work-orders*` pages
+- all `/resources*` pages
+- all `/workflow*` pages
+- all `/algorithm*` pages
+- all `/admin*` pages
+- Current front-end runtime uses a mix of dedicated native pages and domain-specific native carrier pages to keep the accepted shell path inside Vue rather than the prototype iframe path.
+- PostgreSQL migration batches 1 to 6 now cover the accepted backend paths for core business modules, and reduced-scale Docker validation is green under the PostgreSQL driver.
+- Redis hot state, Timescale telemetry storage, and the optional Redpanda queue-backed event bus have all been implemented and Docker-validated at reduced scale.
+- Remaining stage-14 closure items are now concentrated in user-owned Axure manual acceptance, large-scale capacity validation, and external real-device/map/algorithm integrations.

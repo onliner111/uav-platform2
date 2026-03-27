@@ -1,5 +1,56 @@
 # Test Log
 
+## 2026-03-24
+
+- Implemented: `infra/docker/web.Dockerfile` now installs only `@uav/web...` during the web image build, keeping Docker-first validation scoped to the front-end workspace
+- Implemented: native route split now places all `/flight/*`, `/alarms*`, and `/work-orders*` routes on the native shell path instead of the prototype-carried iframe path
+- Implemented: added native `任务管理` and `航线管理` page components, retained `FlightPrototypePage` / `AlarmPrototypePage` as native carriers for the remaining flight and alarm/work-order pages, and expanded Vitest coverage to `/dashboard`, `/flight/tasks`, and `/alarms`
+- Implemented: batch 1 PostgreSQL migration now seeds departments, roles, menus, users, and role-menu bindings; `auth` now builds session data from PostgreSQL, and `/rbac/menus` now reads database-backed menu definitions when the driver is enabled
+- Implemented: batch 2 PostgreSQL migration now seeds baseline resource data and widens ID columns to stay compatible with the repository ID generation pattern already used by the codebase
+- Implemented: `infra/docker/api.Dockerfile` now runs `pnpm --filter @uav/api db:migrate` before startup when `PERSISTENCE_DRIVER=postgres`
+- Clarification: the accepted validation path for this repository is Docker-first, so local `pnpm` execution is not treated as the authoritative runtime path
+- Decision: current execution strategy is `Docker verification first`; page-level Axure manual acceptance will be completed later by the user and does not block the automated execution chain
+- Attempted: `docker compose build web --progress plain`
+- Interim failure: the first Docker pass exposed ambiguous test assertions on `告警中心` and an incorrect `处理中` expectation for the `/alarms` page; both were corrected in `apps/web/src/tests/App.spec.ts`
+- Passed: `docker compose build web --progress plain`
+- Passed inside the web image: `pnpm --filter @uav/web test --run`
+- Passed inside the web image: `pnpm --filter @uav/web build`
+- Passed inside the web image: Vitest now validates 3 native shell routes covering dashboard, flight tasks, and alarm center
+- Passed: `docker compose build api --progress plain`
+- Passed under PostgreSQL driver: `docker compose run --rm -e PERSISTENCE_DRIVER=postgres api sh -lc "pnpm --filter @uav/api db:migrate && pnpm --filter @uav/api test:e2e"`
+- Passed under PostgreSQL driver: batch 1 identity endpoints, session bootstrap, menu loading, and current resource module CRUD/reference checks all remained green in Docker
+- Implemented: added `003_batch3_route_task.sql` plus PostgreSQL repository/service wiring for `route` and `flight-task`, including route integrity checks, task status transitions, and flight-record queries on the database path
+- Passed after batch 3 migration wiring: `docker compose run --rm -e PERSISTENCE_DRIVER=postgres api sh -lc "pnpm --filter @uav/api db:migrate && pnpm --filter @uav/api test:e2e"`
+- Passed after batch 3 migration wiring: `routes` CRUD, route delete protection, `flight-tasks` CRUD/status transitions, and flight-record queries remained green under the PostgreSQL driver
+- Implemented: added `004_batch4_alarm_workflow.sql`, `WorkflowAlarmRepository`, and PostgreSQL service wiring for `workflow / alarm / work-order`, including rule toggling, alarm verification/escalation, work-order state transitions, and alarm disposal closure on the database path
+- Implemented: PostgreSQL-driven e2e tests now reset database state before each case, avoiding cross-test contamination once batch 4 writes moved onto the real database path
+- Passed after batch 4 migration wiring: `docker compose build api --progress plain`
+- Passed after batch 4 migration wiring: `docker compose run --rm -e PERSISTENCE_DRIVER=postgres api sh -lc "pnpm --filter @uav/api db:migrate && pnpm --filter @uav/api test:e2e"`
+- Passed after batch 4 migration wiring: workflow CRUD, alarm verification/escalation, work-order lifecycle, and `task -> alarm -> work-order` chain remained green under the PostgreSQL driver
+- Implemented: added `005_batch5_algorithm_media.sql` plus PostgreSQL repository/service wiring for `algorithm` and `media`, including algorithm uniqueness, run status transitions, rename propagation via joins, media object-key uniqueness, and resource reference checks on the database path
+- Passed after batch 5 migration wiring: `docker compose build api --progress plain`
+- Passed after batch 5 migration wiring: `docker compose run --rm -e PERSISTENCE_DRIVER=postgres api sh -lc "pnpm --filter @uav/api db:migrate && pnpm --filter @uav/api test:e2e"`
+- Passed after batch 5 migration wiring: algorithm CRUD, algorithm-run lifecycle, media indexing, and replay integration remained green under the PostgreSQL driver
+- Implemented: added `006_batch6_realtime_audit.sql` plus PostgreSQL repository/service wiring for `ingest / realtime / events / audit`; `AppStoreService` low-level append/upsert helpers now write to PostgreSQL when the driver is enabled
+- Implemented: API e2e now covers `/audit/login-logs` and `/audit/operation-logs`, bringing the Docker-validated API suite to 27 tests
+- Passed after batch 6 migration wiring: `docker compose build api --progress plain`
+- Passed after batch 6 migration wiring: `docker compose run --rm -e PERSISTENCE_DRIVER=postgres api sh -lc "pnpm --filter @uav/api db:migrate && pnpm --filter @uav/api test:e2e"`
+- Passed after batch 6 migration wiring: realtime live-state reads, telemetry history, event replay, audit log reads, and reduced-scale ingest flow remained green under the PostgreSQL driver
+- Implemented: extended native shell routing to all `/resources*`、`/workflow*`、`/algorithm*`、`/admin*` pages through domain-specific native carrier pages, and expanded Vitest coverage beyond dashboard/flight/alarm to include resource, workflow, algorithm, and admin representative routes
+- Passed after front-end P1 routing expansion: `docker compose build web --progress plain`
+- Passed inside the web image after front-end P1 routing expansion: `pnpm --filter @uav/web test --run`
+- Passed inside the web image after front-end P1 routing expansion: `pnpm --filter @uav/web build`
+- Passed inside the web image after front-end P1 routing expansion: Vitest now validates 7 native shell routes covering dashboard, flight tasks, alarm center, resource center, workflow, algorithm center, and admin center
+- Implemented: added Redis-backed hot-state path, Timescale migrations `007_arch_p2_scale_out.sql` / `008_arch_p2_timescale_hypertable.sql`, and Redpanda-backed event-bus driver while keeping `/ingest`、`/realtime`、`/media/assets`、`/events/replay` contracts stable
+- Passed under combined scale-out drivers: `docker exec -e PERSISTENCE_DRIVER=postgres -e HOT_STATE_DRIVER=redis -e EVENT_BUS_DRIVER=redpanda -e EVENT_BUS_TOPIC=uav.platform.events uav-platform2-api-1 sh -lc "cd /workspace && pnpm --filter @uav/api db:migrate && pnpm --filter @uav/api test:e2e"`
+- Passed under combined scale-out drivers: API e2e remained green with 27 tests under `postgres + redis + redpanda`
+- Passed after Timescale migration verification: `docker compose --profile scale-out exec -T postgres psql -U uav -d uav_platform -c "SELECT hypertable_schema, hypertable_name FROM timescaledb_information.hypertables;"`
+- Passed after Redis hot-state verification: `docker compose --profile scale-out exec -T redis redis-cli -a redis123456 HGETALL uav:realtime:drone-states`
+- Passed after Redpanda topic verification: `docker compose --profile scale-out exec -T redpanda rpk topic list -X brokers=127.0.0.1:9092`
+- Passed after Redpanda replay verification: `docker compose --profile scale-out exec -T redpanda rpk topic consume uav.platform.events -n 1 -X brokers=127.0.0.1:9092`
+- Note after scale-out P2 completion: the current Docker validation still represents reduced-scale structural correctness only; fleet-scale capacity and recovery testing remain explicitly blocked on a dedicated capacity environment
+- Note after scale-out P2 completion: repeated fresh `docker compose build api` attempts may still be affected by external registry connectivity, so the final combined-driver verification was executed inside the running Docker stack after syncing the latest API sources
+
 ## 2026-03-23
 
 - Passed: `docker compose build api`

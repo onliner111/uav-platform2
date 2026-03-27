@@ -43,7 +43,9 @@ export class DatabaseService implements OnModuleDestroy {
 
   async onModuleDestroy() {
     if (this.pool) {
-      await this.pool.end();
+      const pool = this.pool;
+      this.pool = undefined;
+      await pool.end();
     }
   }
 

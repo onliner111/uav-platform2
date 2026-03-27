@@ -36,8 +36,10 @@ services:
       REDIS_HOST: redis
       REDIS_PORT: 6379
       REDIS_PASSWORD: ${REDIS_PASSWORD:-redis123456}
-      EVENT_BUS_DRIVER: ${EVENT_BUS_DRIVER:-redpanda}
+      HOT_STATE_DRIVER: ${HOT_STATE_DRIVER:-redis}
+      EVENT_BUS_DRIVER: ${EVENT_BUS_DRIVER:-database}
       EVENT_BUS_BROKERS: ${EVENT_BUS_BROKERS:-redpanda:9092}
+      EVENT_BUS_TOPIC: ${EVENT_BUS_TOPIC:-uav.platform.events}
       JWT_SECRET: ${JWT_SECRET:-dev-secret-change-me}
       MINIO_ENDPOINT: minio
       MINIO_PORT: 9000
@@ -65,6 +67,7 @@ services:
 
   postgres:
     image: timescale/timescaledb:2.17.2-pg16
+    command: postgres -c shared_preload_libraries=timescaledb
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-uav_platform}
       POSTGRES_USER: ${POSTGRES_USER:-uav}
@@ -103,7 +106,7 @@ services:
     volumes:
       - redpanda_data:/var/lib/redpanda/data
     healthcheck:
-      test: ["CMD-SHELL", "rpk cluster health --exit-when-healthy --brokers=127.0.0.1:9092"]
+      test: ["CMD-SHELL", "rpk cluster health -X brokers=127.0.0.1:9092 --exit-when-healthy"]
       interval: 15s
       timeout: 10s
       retries: 10

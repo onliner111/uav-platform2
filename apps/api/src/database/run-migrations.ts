@@ -20,7 +20,16 @@ async function main() {
   try {
     await client.query('BEGIN');
 
-    for (const file of ['001_batch1_identity.sql', '002_batch2_resource.sql']) {
+    for (const file of [
+      '001_batch1_identity.sql',
+      '002_batch2_resource.sql',
+      '003_batch3_route_task.sql',
+      '004_batch4_alarm_workflow.sql',
+      '005_batch5_algorithm_media.sql',
+      '006_batch6_realtime_audit.sql',
+      '007_arch_p2_scale_out.sql',
+      '008_arch_p2_timescale_hypertable.sql',
+    ]) {
       const sql = await readFile(join(__dirname, 'migrations', file), 'utf8');
       await client.query(sql);
       console.log(`Applied migration: ${file}`);

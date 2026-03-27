@@ -16,6 +16,7 @@ import { RouteModule } from './modules/route/route.module';
 import { WorkOrderModule } from './modules/work-order/work-order.module';
 import { AppStoreModule } from './common/persistence/app-store.module';
 import { EventBusModule } from './common/event-bus/event-bus.module';
+import { HotStateModule } from './common/hot-state/hot-state.module';
 import { RealtimeModule } from './modules/realtime/realtime.module';
 import { IngestModule } from './modules/ingest/ingest.module';
 import { MediaModule } from './modules/media/media.module';
@@ -28,6 +29,7 @@ import { DatabaseModule } from './database/database.module';
     DatabaseModule,
     AppStoreModule,
     EventBusModule,
+    HotStateModule,
     HealthModule,
     AuthModule,
     DashboardModule,

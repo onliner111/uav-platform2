@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { DepartmentSummary, RoleSummary, UserSummary } from '@uav/shared';
+import type { DepartmentSummary, NavigationItem, RoleSummary, SessionPayload, UserSummary } from '@uav/shared';
 import { randomUUID } from 'node:crypto';
 import { DatabaseService } from '../database.service';
 
@@ -27,8 +27,32 @@ type UserSummaryRow = {
 
 type UserRecordRow = UserSummaryRow & {
   username: string;
+  password_hash: string;
   role_id: string;
   department_id: string;
+};
+
+type MenuRow = {
+  id: string;
+  name: string;
+  permission_key: string;
+  path: string | null;
+  sort_order: string | number;
+};
+
+type PermissionRow = {
+  permission_key: string;
+};
+
+type SessionUserRow = {
+  id: string;
+  username: string;
+  display_name: string;
+  password_hash: string;
+  role_id: string;
+  role_name: string;
+  department_name: string;
+  status: 'active' | 'locked';
 };
 
 @Injectable()
@@ -309,6 +333,7 @@ export class IdentityRepository {
           u.id,
           u.username,
           u.display_name,
+          u.password_hash,
           u.role_id,
           u.department_id,
           r.name AS role_name,
@@ -331,6 +356,7 @@ export class IdentityRepository {
           u.id,
           u.username,
           u.display_name,
+          u.password_hash,
           u.role_id,
           u.department_id,
           r.name AS role_name,
@@ -370,5 +396,82 @@ export class IdentityRepository {
       department: row.department_name,
       status: row.status,
     } satisfies UserSummary;
+  }
+
+  async listMenus() {
+    const result = await this.databaseService.query<MenuRow>(
+      `
+        SELECT id, name, permission_key, path, sort_order
+        FROM menus
+        ORDER BY sort_order ASC, created_at ASC
+      `,
+    );
+
+    return result.rows.map((row) => ({
+      key: row.permission_key.replace(/:view$/, ''),
+      label: row.name,
+      path: row.path ?? '/dashboard',
+    } satisfies NavigationItem));
+  }
+
+  async findSessionUserByUsername(username: string) {
+    const result = await this.databaseService.query<SessionUserRow>(
+      `
+        SELECT
+          u.id,
+          u.username,
+          u.display_name,
+          u.password_hash,
+          u.role_id,
+          r.name AS role_name,
+          d.name AS department_name,
+          u.status
+        FROM users u
+        INNER JOIN roles r ON r.id = u.role_id
+        INNER JOIN departments d ON d.id = u.department_id
+        WHERE LOWER(u.username) = LOWER($1)
+      `,
+      [username],
+    );
+
+    return result.rows[0] ?? null;
+  }
+
+  async listPermissionKeysByRoleId(roleId: string) {
+    const result = await this.databaseService.query<PermissionRow>(
+      `
+        SELECT m.permission_key
+        FROM role_menu_bindings rmb
+        INNER JOIN menus m ON m.id = rmb.menu_id
+        WHERE rmb.role_id = $1
+        ORDER BY m.sort_order ASC, m.created_at ASC
+      `,
+      [roleId],
+    );
+
+    return result.rows.map((row) => row.permission_key);
+  }
+
+  async buildSessionByUsername(username: string): Promise<SessionPayload | null> {
+    const user = await this.findSessionUserByUsername(username);
+    if (!user) {
+      return null;
+    }
+
+    const permissions = await this.listPermissionKeysByRoleId(user.role_id);
+    if (user.role_name === '系统管理员' && !permissions.includes('admin:edit')) {
+      permissions.push('admin:edit');
+    }
+
+    return {
+      token: 'mock-jwt-token',
+      profile: {
+        id: user.id,
+        name: user.display_name,
+        role: user.role_name,
+        department: user.department_name,
+      },
+      permissions,
+    } satisfies SessionPayload;
   }
 }

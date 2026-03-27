@@ -2,6 +2,8 @@ import { ConflictException, Injectable, NotFoundException } from '@nestjs/common
 import type { FlightTaskSummary, TaskExecutionEvent } from '@uav/shared';
 import { EventBusService } from '../../common/event-bus/event-bus.service';
 import { AppStoreService } from '../../common/persistence/app-store.service';
+import { DatabaseService } from '../../database/database.service';
+import { RouteTaskRepository } from '../../database/repositories/route-task.repository';
 import type { CreateFlightTaskDto, UpdateFlightTaskDto, UpdateFlightTaskStatusDto } from './dto/flight-task.dto';
 
 @Injectable()
@@ -9,9 +11,15 @@ export class FlightTaskService {
   constructor(
     private readonly appStoreService: AppStoreService,
     private readonly eventBusService: EventBusService,
+    private readonly databaseService: DatabaseService,
+    private readonly routeTaskRepository: RouteTaskRepository,
   ) {}
 
   async getOverview() {
+    if (this.databaseService.isPostgresEnabled()) {
+      return this.routeTaskRepository.getOverview();
+    }
+
     const state = await this.appStoreService.read();
     return {
       pending: state.tasks.filter((item) => item.status === 'pending').length,
@@ -21,10 +29,46 @@ export class FlightTaskService {
   }
 
   async getTasks() {
+    if (this.databaseService.isPostgresEnabled()) {
+      return this.routeTaskRepository.listTasks();
+    }
     return (await this.appStoreService.read()).tasks;
   }
 
   async createTask(dto: CreateFlightTaskDto) {
+    if (this.databaseService.isPostgresEnabled()) {
+      const route = await this.routeTaskRepository.findRouteByName(dto.route);
+      if (!route) {
+        throw new ConflictException(`Route ${dto.route} does not exist`);
+      }
+
+      const task = await this.routeTaskRepository.createTask({
+        name: dto.name,
+        routeId: route.id,
+        status: dto.status,
+      });
+
+      await this.appStoreService.appendOperationLog('调度管理员', `创建任务 ${task?.name ?? dto.name}`);
+      if (!task) {
+        throw new NotFoundException('Task creation failed');
+      }
+      await this.eventBusService.publish<TaskExecutionEvent>({
+        topic: 'task.execution',
+        type: 'task.created',
+        source: 'flight-task-service',
+        entityId: task.id,
+        payload: {
+          taskId: task.id,
+          taskName: task.name,
+          routeName: task.route,
+          status: task.status,
+          timestamp: new Date().toISOString(),
+          operator: '调度管理员',
+        },
+      });
+      return task;
+    }
+
     const state = await this.appStoreService.read();
     const route = state.routes.find((item) => item.name === dto.route);
     if (!route) {
@@ -52,6 +96,30 @@ export class FlightTaskService {
   }
 
   async updateTask(id: string, dto: UpdateFlightTaskDto) {
+    if (this.databaseService.isPostgresEnabled()) {
+      const task = await this.routeTaskRepository.findTaskById(id);
+      if (!task) {
+        throw new NotFoundException(`Task ${id} not found`);
+      }
+
+      let routeId: string | undefined;
+      if (dto.route) {
+        const route = await this.routeTaskRepository.findRouteByName(dto.route);
+        if (!route) {
+          throw new ConflictException(`Route ${dto.route} does not exist`);
+        }
+        routeId = route.id;
+      }
+
+      const updated = await this.routeTaskRepository.updateTask(id, {
+        name: dto.name,
+        routeId,
+        status: dto.status,
+      });
+      await this.appStoreService.appendOperationLog('调度管理员', `更新任务 ${updated?.name ?? task.name}`);
+      return updated;
+    }
+
     const state = await this.appStoreService.read();
     const task = state.tasks.find((item) => item.id === id);
     if (!task) {
@@ -72,6 +140,45 @@ export class FlightTaskService {
   }
 
   async updateTaskStatus(id: string, dto: UpdateFlightTaskStatusDto) {
+    if (this.databaseService.isPostgresEnabled()) {
+      const task = await this.routeTaskRepository.findTaskById(id);
+      if (!task) {
+        throw new NotFoundException(`Task ${id} not found`);
+      }
+
+      const allowedTransitions: Record<FlightTaskSummary['status'], FlightTaskSummary['status'][]> = {
+        pending: ['running'],
+        running: ['completed'],
+        completed: [],
+      };
+
+      if (!allowedTransitions[task.status].includes(dto.status)) {
+        throw new ConflictException(`Task ${task.id} cannot transition from ${task.status} to ${dto.status}`);
+      }
+
+      const updated = await this.routeTaskRepository.updateTask(id, { status: dto.status });
+      if (!updated) {
+        throw new NotFoundException(`Task ${id} not found`);
+      }
+
+      await this.appStoreService.appendOperationLog('调度管理员', `推进任务 ${updated.name} 到 ${updated.status}`);
+      await this.eventBusService.publish<TaskExecutionEvent>({
+        topic: 'task.execution',
+        type: 'task.status.changed',
+        source: 'flight-task-service',
+        entityId: updated.id,
+        payload: {
+          taskId: updated.id,
+          taskName: updated.name,
+          routeName: updated.route,
+          status: updated.status,
+          timestamp: new Date().toISOString(),
+          operator: '调度管理员',
+        },
+      });
+      return updated;
+    }
+
     const state = await this.appStoreService.read();
     const task = state.tasks.find((item) => item.id === id);
     if (!task) {
@@ -109,6 +216,17 @@ export class FlightTaskService {
   }
 
   async removeTask(id: string) {
+    if (this.databaseService.isPostgresEnabled()) {
+      const task = await this.routeTaskRepository.findTaskSummaryById(id);
+      if (!task) {
+        throw new NotFoundException(`Task ${id} not found`);
+      }
+
+      const removed = await this.routeTaskRepository.removeTask(id);
+      await this.appStoreService.appendOperationLog('调度管理员', `删除任务 ${removed?.name ?? task.name}`);
+      return removed;
+    }
+
     const state = await this.appStoreService.read();
     const index = state.tasks.findIndex((item) => item.id === id);
     if (index < 0) {
@@ -121,7 +239,11 @@ export class FlightTaskService {
     return removed;
   }
 
-  getRecords() {
+  async getRecords() {
+    if (this.databaseService.isPostgresEnabled()) {
+      return this.routeTaskRepository.listRecords();
+    }
+
     return [
       { id: 'record-01', task: '滨江巡检', duration: '18min', alerts: 1 },
       { id: 'record-02', task: '园区安防', duration: '26min', alerts: 0 },

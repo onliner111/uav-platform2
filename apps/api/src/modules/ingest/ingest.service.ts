@@ -53,7 +53,10 @@ export class IngestService {
       position: event.position,
     };
     const liveState = await this.appStoreService.upsertDroneLiveState(event);
-    await this.appStoreService.appendTelemetryPoint(trackPoint);
+    await this.appStoreService.appendTelemetryPoint({
+      ...trackPoint,
+      taskId: event.taskId ?? null,
+    });
     const replay = await this.eventBusService.publish({
       topic: 'drone.telemetry',
       type: 'drone.telemetry.received',

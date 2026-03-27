@@ -20,8 +20,8 @@ This document records the first implementation step toward a future fleet-scale 
   - users, roles, departments, menus
   - drones, airports, payloads, pilots
   - routes, flight tasks, workflow rules, work orders, algorithms
-- PostgreSQL-compatible persistence remains the long-term target for this layer.
-- The current repository still contains a file-backed persistence adapter, but it is now complemented by replayable event records and realtime-oriented read models.
+- PostgreSQL-backed accepted paths are now in place for the current business modules through migration batches 1 to 6.
+- The repository still keeps a file-backed adapter for compatibility, but the accepted validation path for core business entities now runs through PostgreSQL in Docker.
 
 ### Realtime and ingest foundation
 
@@ -32,7 +32,8 @@ This document records the first implementation step toward a future fleet-scale 
 - New `realtime` module exposes:
   - current drone live state
   - recent telemetry history
-- Redis remains the intended future hot-state store; current local validation keeps the API contract in place while using the existing app store.
+- Redis-backed hot state is now implemented behind `HOT_STATE_DRIVER=redis`.
+- When the Redis driver is enabled, realtime writes update Redis hot state and realtime reads prefer Redis before falling back to the durable store.
 
 ### Event foundation
 
@@ -45,7 +46,7 @@ This document records the first implementation step toward a future fleet-scale 
   - algorithm result
   - media ingest
 - New `events` module provides event replay queries by topic and entity.
-- Optional Redpanda service is now present in Docker Compose behind the `scale-out` profile, so a future queue-backed implementation can replace the current in-process publisher without breaking API boundaries.
+- Optional Redpanda is now wired behind `EVENT_BUS_DRIVER=redpanda` in Docker Compose and can be used as the queue-backed event bus implementation without breaking the existing API boundaries.
 
 ### Media foundation
 
@@ -56,7 +57,8 @@ This document records the first implementation step toward a future fleet-scale 
 ### Timeseries direction
 
 - Docker Compose now uses a TimescaleDB PostgreSQL image for the database service.
-- Current code does not yet persist telemetry into Timescale hypertables, but the infrastructure direction is now explicit and documented.
+- Telemetry history now persists through the PostgreSQL accepted path and `telemetry_track_points` is migrated into a Timescale hypertable.
+- Local Docker validation confirms that Timescale metadata and hypertable registration stay available after migrations.
 
 ## API Additions
 
@@ -68,6 +70,7 @@ The scale-out foundation introduces the following API groups:
 - `/api/v1/events/replay`
 
 These interfaces are intentionally small and local-first. Their purpose is to stabilize contracts before queue-backed, Redis-backed, and Timescale-backed implementations are introduced.
+These interfaces remain intentionally small and local-first. Their purpose is to keep the contracts stable while the Docker-validated implementations move from transitional storage to Redis, Timescale, and Redpanda backed paths.
 
 ## Shared Event Types
 
